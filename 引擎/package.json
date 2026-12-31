@@ -1,0 +1,1 @@
+{"name":"likui-banlushui","private":true,"scripts":{"build":"bash build.sh"},"dependencies":{"@fontsource/ma-shan-zheng":"6.0.1","@fontsource/noto-serif-sc":"6.0.1"}}

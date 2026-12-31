@@ -1,0 +1,13 @@
+// node render.js <集目录> <输出目录> still 1,5.2 | sheet <起> <止> <步> | all [fps]
+const{chromium}=require('playwright'),fs=require('fs'),path=require('path');const[ep,out_,mode,a,b,d]=process.argv.slice(2);
+const FD=process.env.FONT_DIR,WK=+(process.env.WORKERS||4);fs.mkdirSync(out_,{recursive:true});
+const face=(n,p,w)=>fs.readdirSync(path.join(FD,p,'files')).filter(f=>f.endsWith(`-${w}-normal.woff2`)).length;
+const css=[['NSS','noto-serif-sc',600],['MSZ','ma-shan-zheng',400]].map(([n,p,w])=>fs.readFileSync(path.join(FD,p,w+'.css'),'utf8').replace(/font-family:[^;]+;/g,`font-family:'${n}';`).replace(/url\(\.\/files\/([^)]+)\)/g,(m,f)=>/\.woff2$/.test(f)?`url(data:font/woff2;base64,${fs.readFileSync(path.join(FD,p,'files',f)).toString('base64')})`:`url(x)`)).join('\n');
+(async()=>{const br=await chromium.launch({args:['--disable-gpu-sandbox']});const text=fs.readFileSync(path.join(ep,'episode.js'),'utf8');
+const page=async()=>{const p=await br.newPage();p.on('pageerror',e=>console.log('ERR',e.message));await p.setContent(`<style>${css}</style><canvas id=c width=1920 height=1080></canvas>`);for(const f of['paint','cast','props','sets','run'])await p.addScriptTag({content:fs.readFileSync(path.join(__dirname,f+'.js'),'utf8')});await p.addScriptTag({content:text});const tl=await p.evaluate(async s=>{await document.fonts.load('600 40px NSS',s);await document.fonts.load('40px MSZ',s);initRun();return timeline()},text+'聚义厅大圣祠梁内容由生成');return[p,tl]};
+const shot=(p,T)=>p.evaluate(T=>{const c=document.getElementById('c');frame(c.getContext('2d'),T);return c.toDataURL('image/jpeg',.94).slice(23)},T);
+const[p0,tl]=await page();fs.writeFileSync(path.join(ep,'timeline.json'),JSON.stringify(tl));
+let jobs;if(mode==='still')jobs=a.split(',').map(t=>[+t,`s_${t}.jpg`]);else if(mode==='mids')jobs=tl.CUT.flatMap((q,i)=>(a||'.6').split(',').map(k=>[q[0]+(q[1]-q[0])*+k,`m_${String(i).padStart(2,'0')}_${k}.jpg`]));else{const fps=+(a||30),n=Math.round(tl.DUR*fps);jobs=Array.from({length:n},(_,i)=>[i/fps,`f_${String(i).padStart(5,'0')}.jpg`]);}
+if(mode==='all')jobs=jobs.filter(j=>!fs.existsSync(path.join(out_,j[1])));
+console.log('DUR',tl.DUR,'shots',tl.CUT.length,'jobs',jobs.length);const t0=Date.now();const w=Math.min(WK,jobs.length),sz=Math.ceil(jobs.length/w);
+await Promise.all(Array.from({length:w},async(_,i)=>{const p=i?(await page())[0]:p0;let k=0;for(const[T,f]of jobs.slice(i*sz,(i+1)*sz)){try{const s=await shot(p,T);fs.writeFileSync(path.join(out_,f),Buffer.from(s,'base64'))}catch(e){console.log('FAIL',T,e.message.slice(0,300))}if(++k%200==0)console.log(i,k,((Date.now()-t0)/1000|0)+'s')}}));console.log('ok',((Date.now()-t0)/1000).toFixed(1)+'s');await br.close()})()
