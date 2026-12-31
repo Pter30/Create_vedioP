@@ -11,5 +11,5 @@ import json,sys
 f=lambda t:'%02d:%02d:%02d,%03d'%(t//3600,t//60%60,t%60,round(t%1*1000)%1000)
 open(sys.argv[2],'w').write('\n'.join(f'{i}\n{f(a)} --> {f(b)}\n{s}\n' for i,(a,b,s,_) in enumerate(json.load(open(sys.argv[1]))['TL'],1)))
 P
-ffmpeg -v error -y -framerate 30 -i "$T/f/f_%05d.jpg" -i "$T/a.wav" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset fast -crf 23 -maxrate 3500k -bufsize 10M -af volume=1.5dB,alimiter=limit=0.76:level=false -ar 44100 -c:a aac -b:a 192k -shortest -movflags +faststart "$T/out.mp4"
+ffmpeg -v error -y -framerate 30 -i "$T/f/f_%05d.jpg" -i "$T/a.wav" -vf "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p" -colorspace bt709 -color_primaries bt709 -color_trc bt709 -c:v libx264 -preset fast -crf 23 -maxrate 3500k -bufsize 10M -af lowpass=f=15000,volume=0.8dB,alimiter=limit=0.7:level=false -ar 44100 -c:a aac -b:a 256k -shortest -movflags +faststart "$T/out.mp4"
 mv -f "$T/out.mp4" "$EP/$2.mp4"
