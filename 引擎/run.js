@@ -15,5 +15,4 @@ function frame(c,T){const f=(g,q)=>{g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
  if(d&&i&&t<d){B2=B2||mk(W,H);f(B2.getContext('2d'),CUT[i-1]);c.save();c.setTransform(1,0,0,1,0,0);c.globalAlpha=1-io(t/d);c.drawImage(B2,0,0);c.restore()}
  c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;c.drawImage(VG,0,0);c.save();c.globalCompositeOperation='overlay';c.globalAlpha=.085;c.drawImage(GR[Math.floor(T*12)%4],0,0,W,H);c.restore();
  const L=TL.find(q=>T>=q[0]&&T<q[3]-.08);if(L){c.save();c.font='600 58px NSS';c.textAlign='center';c.lineJoin='round';c.strokeStyle='rgba(8,5,10,.88)';c.lineWidth=10;c.strokeText(L[2],960,1000);c.fillStyle='#fffdf6';c.fillText(L[2],960,1000);c.restore()}
- const ai=1-seg(T,2.8,3.2)+seg(T,DUR-3,DUR-2.6);if(ai>0){c.save();c.globalAlpha=.8*ai;c.font='600 27px NSS';c.textAlign='right';c.fillStyle='#fff';c.shadowColor='#000';c.shadowBlur=6;c.fillText('内容由AI生成',1880,56);c.restore()}
  const bk=Math.max(1-seg(T,0,.12),seg(T,DUR-.9,DUR-.05));if(bk>0){c.fillStyle=`rgba(0,0,0,${bk})`;c.fillRect(0,0,W,H)}}
