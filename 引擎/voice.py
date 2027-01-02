@@ -48,6 +48,9 @@ if cmd=='build':
             g0=(a-o[j-1][1]) if j else 2*a;g1=(o[j+1][0]-b) if j+1<len(o) else min(1,D-b)
             h0,h1=min(.1,g0/2),min(.3,g1*(.5 if g1<.4 else .6));y=x[int((a-h0)*SR):int((b+h1)*SR)].copy();f=int(.008*SR);y[:f]*=np.linspace(0,1,f);f=int(min(.06,h1)*SR);y[-f:]*=np.linspace(1,0,f)
             seg.append((y,h0,b-a,g1 if j+1<len(o) else 9))
+    # 句间音量找平：偏离中位超过 3dB 的部分拉回来，避免轻声句被配乐盖住，又保留轻重
+    lv=[10*np.log10((y[int(h0*SR):int((h0+d)*SR)]**2).mean()+1e-12) for y,h0,d,_ in seg];md=np.median(lv)
+    seg=[(y*10**((np.clip(l-md,-3,3)-(l-md))/20),h0,d,g) for (y,h0,d,g),l in zip(seg,lv)]
     t=lead;V=[]
     for i,(y,h0,d,g) in enumerate(seg):
         p=LN[i][1];t+=LN[i][2];a=t;b=a+d;V.append([round(a,3),round(b,3)])
@@ -56,6 +59,6 @@ if cmd=='build':
     N=int((V[-1][1]+tail+1)*SR);o=np.zeros(N)
     for (y,h0,_,_),(a,_) in zip(seg,V):
         s=max(0,int((a-h0)*SR));o[s:s+len(y)]+=y
-    o*=.9/abs(o).max();r=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','192k',EP+'/旁白.mp3'],input=o.astype('<f4').tobytes());r.check_returncode()
+    o=o[:int((V[-1][1]+tail)*SR)];o*=.9/abs(o).max();r=subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(SR),'-ac','1','-i','-','-b:a','192k',EP+'/旁白.mp3'],input=o.astype('<f4').tobytes());r.check_returncode()
     json.dump(V,open(EP+'/voice.json','w'));H=sum(han(c) for s,*_ in LN for c in s)
     print(f'{len(V)} 句，{H} 字，末句止于 {V[-1][1]:.1f}s，含停顿 {H/V[-1][1]*60:.0f} 字/分')
