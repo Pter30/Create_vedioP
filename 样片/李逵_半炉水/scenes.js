@@ -90,5 +90,4 @@ function frame(c,T){c.setTransform(1,0,0,1,0,0);c.globalAlpha=1;let i=SC.findInd
  if(i&&d&&x<d){const p=SC[i-1];c.save();p[2](c,T-p[0]);c.restore();const o=tmp.getContext('2d');o.save();s[2](o,x);o.restore();c.globalAlpha=io(x/d);c.drawImage(tmp,0,0);c.globalAlpha=1}else{c.save();s[2](c,x);c.restore()}
  c.drawImage(vig,0,0);c.save();c.globalCompositeOperation='overlay';const f=Math.floor(T*12);c.drawImage(grain,0,0,W,H,-(rnd(f)*0),0,W,H);c.restore();
  c.textAlign='center';for(const[a,b,x]of SUB)if(T>=a&&T<b){c.globalAlpha=Math.min(1,(T-a)/.12,(b-T)/.12);c.font='600 54px NSS';c.shadowColor='rgba(0,0,0,.85)';c.shadowBlur=12;c.shadowOffsetY=3;c.fillStyle='#fff';c.fillText(x,W/2,990);c.shadowBlur=0;c.shadowOffsetY=0;c.shadowColor='transparent'}
- c.globalAlpha=T<3||T>30?.6:0;if(c.globalAlpha){c.font='600 24px NSS';c.textAlign='left';c.fillStyle='#fff';c.fillText('内容由AI生成',44,58)}c.globalAlpha=1;
  const fo=Math.max(1-seg(T,0,.12),seg(T,31.5,32));if(fo>0){c.fillStyle=`rgba(0,0,0,${fo})`;c.fillRect(0,0,W,H)}}
