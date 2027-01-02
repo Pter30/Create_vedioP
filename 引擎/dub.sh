@@ -12,9 +12,9 @@ awk -v d="$D" -v n="$ND" -v s="$S" 'BEGIN{if(n+s>d+.5)printf "注意：旁白比
 case $S in -*) SH="atrim=start=${S#-},asetpts=PTS-STARTPTS";; *) SH="adelay=$(awk -v s="$S" 'BEGIN{printf "%d",s*1000}'):all=1";; esac
 ffmpeg -v error -y -i "$V" -i "$N" -filter_complex "
 [1:a]aresample=44100,aformat=channel_layouts=stereo,$SH,highpass=f=80,loudnorm=I=-13:TP=-2:LRA=7,aresample=44100,apad,atrim=end=$D,asplit[v][k];
-[0:a]volume=-5dB[b];
-[b][k]sidechaincompress=threshold=0.03:ratio=6:attack=30:release=450[d];
-[d][v]amix=inputs=2:normalize=0:duration=first,volume=3dB,alimiter=limit=0.65:level=false[a]" \
+[0:a]volume=-2dB[b];
+[b][k]sidechaincompress=threshold=0.03:ratio=3:attack=30:release=450[d];
+[d][v]amix=inputs=2:normalize=0:duration=first,volume=5dB,alimiter=limit=0.7:level=false[a]" \
  -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 256k -ar 44100 -movflags +faststart "$O"
 echo "完成：$O"
 ffmpeg -hide_banner -nostats -i "$O" -vn -af ebur128=peak=true -f null - 2>&1 | grep -E '^ +(I|Peak):' || true
